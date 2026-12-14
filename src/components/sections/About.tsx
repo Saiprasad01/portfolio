@@ -1,12 +1,12 @@
 import { useScrollReveal } from '../../hooks';
 import { personalInfo } from '../../data/portfolio';
-import { MapPin, Calendar, Code2, Coffee, Zap, Heart } from 'lucide-react';
+import { MapPin, Calendar, Code2, MessageSquare, Zap, Trophy } from 'lucide-react';
 
 const funFacts = [
-  { icon: Code2, label: "Lines of code written", value: "100K+" },
-  { icon: Coffee, label: "Cups of chai consumed", value: "∞" },
-  { icon: Zap, label: "Performance improvements", value: "30%+" },
-  { icon: Heart, label: "Passion level", value: "Max" },
+  { icon: Code2, label: "Daily active users served", value: "4M+" },
+  { icon: MessageSquare, label: "RabbitMQ messages / min", value: "500K+" },
+  { icon: Zap, label: "Reduction in API response time", value: "50%" },
+  { icon: Trophy, label: "DSA problems solved", value: "500+" },
 ];
 
 export default function About() {
@@ -58,8 +58,8 @@ export default function About() {
               </div>
 
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                <a href="mailto:ysaiprasad345@gmail.com" className="btn btn-primary" style={{ fontSize: 13 }}>
-                  Download Resume
+                <a href={`mailto:${personalInfo.email}`} className="btn btn-primary" style={{ fontSize: 13 }}>
+                  Get in Touch
                 </a>
               </div>
             </div>
@@ -112,10 +112,10 @@ export default function About() {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {[
-                    "Advanced TypeScript patterns",
-                    "Next.js App Router & RSC",
-                    "Performance & scalability across the stack",
-                    "AI-enabled product features",
+                    "High-throughput backend and distributed systems",
+                    "Agentic AI, RAG, and enterprise integrations",
+                    "Real-time voice and text experiences",
+                    "Performance and reliability at scale",
                   ].map(item => (
                     <div key={item} style={{
                       display: 'flex', alignItems: 'center', gap: 10,

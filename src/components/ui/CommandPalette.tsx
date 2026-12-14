@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { Hash, ExternalLink, Mail, Github, Linkedin, Moon, Sun, Code, User, Briefcase, BookOpen, Gamepad2 } from 'lucide-react';
+import { Hash, Mail, Github, Linkedin, Moon, Sun, Code, User, Briefcase, BookOpen, Gamepad2 } from 'lucide-react';
+import { personalInfo } from '../../data/portfolio';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -17,10 +18,9 @@ const commands = [
   { id: 'playground', label: 'Go to Playground', icon: Gamepad2, category: 'Navigate', action: () => { document.getElementById('playground')?.scrollIntoView({ behavior: 'smooth' }); } },
   { id: 'contact', label: 'Go to Contact', icon: Mail, category: 'Navigate', action: () => { document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }); } },
   { id: 'theme', label: 'Toggle Dark / Light Mode', icon: Moon, category: 'Preferences', action: null },
-  { id: 'github', label: 'Open GitHub', icon: Github, category: 'Links', action: () => window.open('https://github.com', '_blank') },
-  { id: 'linkedin', label: 'Open LinkedIn', icon: Linkedin, category: 'Links', action: () => window.open('https://linkedin.com', '_blank') },
-  { id: 'email', label: 'Send Email', icon: Mail, category: 'Links', action: () => window.open('mailto:ysaiprasad345@gmail.com') },
-  { id: 'resume', label: 'Download Resume', icon: ExternalLink, category: 'Links', action: () => window.open('/resume.pdf', '_blank') },
+  { id: 'github', label: 'Open GitHub', icon: Github, category: 'Links', action: () => window.open(personalInfo.github, '_blank') },
+  ...(personalInfo.linkedin ? [{ id: 'linkedin', label: 'Open LinkedIn', icon: Linkedin, category: 'Links', action: () => window.open(personalInfo.linkedin, '_blank') }] : []),
+  { id: 'email', label: 'Send Email', icon: Mail, category: 'Links', action: () => window.open(`mailto:${personalInfo.email}`) },
 ];
 
 export default function CommandPalette({ isOpen, onClose, theme, onToggleTheme }: CommandPaletteProps) {

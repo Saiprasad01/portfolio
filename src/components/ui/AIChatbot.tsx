@@ -6,76 +6,65 @@ interface Message {
   content: string;
 }
 
-const SYSTEM_PROMPT = `You are an AI assistant embedded in Sai Prasad's developer portfolio website. 
-You represent Sai Prasad — a Software Engineer with 2.5+ years of experience building end-to-end and full-stack systems at Jio Platforms.
+const AUTOMATED_ANSWERS: Record<string, string> = {
+  "what's your tech stack?":
+    "Sai's tech stack spans React.js, Next.js, Angular, and TypeScript on the frontend; Node.js, Express.js, Python, and FastAPI on the backend; and MongoDB, PostgreSQL, Redis, RabbitMQ, Docker, Kubernetes, and GCP for data and infrastructure. He also builds agentic AI applications with LangChain, LangGraph, RAG, MCP, LLM APIs, vector databases, and STT/TTS.",
+  "tell me about jiotv+ work":
+    "At Jio Platforms, Sai built and scaled JioTV+ microservices for search, playback, recommendations, metadata, and user services serving 4M+ daily active users with 99.9% uptime. The platform handles 10M+ search requests per day and 100K+ Continue Watching requests per second. He also improved API response times by 50% through Redis caching, database indexing, and query optimization.",
+  "what's your experience level?":
+    "Sai is a Full Stack Engineer with 3+ years of experience, working at Jio Platforms Limited since October 2023. He has production experience across frontend, backend, distributed systems, real-time applications, and agentic AI, and has solved 500+ DSA problems.",
+  "are you open to work?":
+    "Sai is open to discussing relevant Full Stack, backend, distributed systems, or agentic AI opportunities. The best way to discuss role fit, availability, or a project is to reach him at ysaiprasad345@gmail.com.",
+};
 
-Key facts about Sai:
-- Works at Jio Platforms Limited as Software Engineer (Oct 2023–present)
-- Built JioTV+ Shows & Movies module (deep linking → 30% traffic increase); owns client app, integrations, and platform concerns
-- Built real-time widgets: Cricket live scorecard, Elections, Stock Market (30% STB engagement boost)
-- Built AI voice chatbot with Next.js, WebSockets, Media Source API, JWT, and service integrations
-- Built Reliance Corporate media intelligence platform with AI-driven Brand Analytics, APIs, and admin workflows
-- Tech stack: React.js, Next.js, TypeScript, Redux, Node.js, WebSockets, REST APIs, JWT, MongoDB (where applicable)
-- Education: B.Tech CSE from IIIT Surat (2019-2023), CGPA 7.45
-- Location: Mumbai, India
-- Email: ysaiprasad345@gmail.com
-
-Answer questions about Sai's experience, skills, projects, and background in a friendly, professional tone. 
-Position him as capable across frontend, backend, and full-stack responsibilities — not UI-only. 
-Keep answers concise (2-4 sentences max). If asked something unrelated to the portfolio, politely redirect.`;
-
-const GEMINI_MODEL = 'gemini-2.0-flash';
-const GEMINI_GENERATE_PATH = `/v1beta/models/${GEMINI_MODEL}:generateContent`;
-
-/** Dev: Vite forwards `/api/gemini` with `GEMINI_API_KEY`. Do not point `VITE_CHAT_API_BASE` at Google’s API host from the browser. */
-const rawChatBase = import.meta.env.VITE_CHAT_API_BASE?.replace(/\/$/, '') ?? '';
-const blockedHost = /googleapis\.com|generativelanguage/i.test(rawChatBase);
-const chatApiBase = import.meta.env.DEV && blockedHost ? '' : rawChatBase || '/api/gemini';
-if (import.meta.env.DEV && rawChatBase && blockedHost) {
-  console.warn(
-    '[AIChatbot] VITE_CHAT_API_BASE must not be generativelanguage.googleapis.com. Use the default `/api/gemini` proxy or your own backend.',
-  );
+function getAutomatedAnswer(text: string): string | undefined {
+  const normalized = text
+    .toLowerCase()
+    .trim()
+    .replace(/[.!]+$/, '')
+    .replace(/\s+/g, ' ');
+  return AUTOMATED_ANSWERS[normalized];
 }
-const chatApiUrl = `${chatApiBase}${GEMINI_GENERATE_PATH}`;
 
-/** Gemini requires `contents` to start with a `user` turn; skip leading assistant bubbles (e.g. welcome). */
-function toGeminiContents(apiMessages: Message[]) {
-  const trimmed = [...apiMessages];
-  while (trimmed.length && trimmed[0].role === 'assistant') trimmed.shift();
-  return trimmed.map(m => ({
-    role: m.role === 'assistant' ? ('model' as const) : ('user' as const),
-    parts: [{ text: m.content }],
-  }));
+const STATIC_REPLIES: Array<{ patterns: RegExp[]; reply: string }> = [
+  {
+    patterns: [/tech stack/i, /technology stack/i, /technologies/i],
+    reply:
+      "My primary stack is React.js, Next.js, Angular, TypeScript, Node.js, Express.js, Python, and FastAPI. I also work with LangChain, LangGraph, RabbitMQ, Redis, MongoDB, Cassandra, PostgreSQL, Docker, Kubernetes, GCP, REST, and gRPC.",
+  },
+  {
+    patterns: [/jiotv/i, /jiotv\+/i],
+    reply:
+      "At Jio Platforms, I designed and scaled JioTV+ search, playback, recommendation, metadata, and user microservices for 4M+ daily active users with 99.9% uptime. I also supported 10M+ searches per day, 100K+ Continue Watching requests per second, and improved API response times by 50%.",
+  },
+  {
+    patterns: [/experience level/i, /years of experience/i, /how experienced/i],
+    reply:
+      "I have 3+ years of professional experience as a Full Stack Engineer at Jio Platforms, along with experience across frontend, backend, distributed systems, real-time applications, and agentic AI.",
+  },
+  {
+    patterns: [/open to work/i, /available for work/i, /looking for/i],
+    reply:
+      "Yes, I'm open to discussing relevant full-time, contract, and collaboration opportunities in full-stack engineering, distributed systems, and agentic AI.",
+  },
+];
+
+function getStaticReply(apiMessages: Message[]): string | null {
+  const lastUserMessage = [...apiMessages].reverse().find(message => message.role === 'user');
+  if (!lastUserMessage) return null;
+
+  return (
+    STATIC_REPLIES.find(({ patterns }) =>
+      patterns.some(pattern => pattern.test(lastUserMessage.content)),
+    )?.reply ?? null
+  );
 }
 
 async function fetchAssistantReply(apiMessages: Message[]): Promise<string> {
-  const response = await fetch(chatApiUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-      contents: toGeminiContents(apiMessages),
-      generationConfig: { maxOutputTokens: 500 },
-    }),
-  });
-
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const err =
-      typeof data.error?.message === 'string'
-        ? data.error.message
-        : typeof data.error === 'string'
-          ? data.error
-          : response.statusText;
-    throw new Error(err || 'Request failed');
-  }
-  const parts = data.candidates?.[0]?.content?.parts;
-  const reply = Array.isArray(parts)
-    ? parts.map((p: { text?: string }) => p?.text).filter(Boolean).join('')
-    : '';
+  const staticReply = getStaticReply(apiMessages);
   return (
-    reply ||
-    "I couldn't process that. Try asking about Sai's skills or experience!"
+    staticReply ??
+    "I can share Sai's tech stack, JioTV+ work, experience level, and work availability. Choose one of the quick questions below."
   );
 }
 
@@ -84,7 +73,7 @@ export default function AIChatbot() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: "Hi! I'm Sai's AI assistant. Ask me about his experience, skills, or projects! 👋"
+      content: "Hi! I'm Sai's portfolio assistant. Ask me about his experience, skills, or projects! 👋"
     }
   ]);
   const [input, setInput] = useState('');
@@ -110,6 +99,13 @@ export default function AIChatbot() {
     setLoading(true);
 
     const conversation = [...messages, userMsg];
+    const automatedAnswer = getAutomatedAnswer(text);
+
+    if (automatedAnswer) {
+      setMessages(m => [...m, { role: 'assistant', content: automatedAnswer }]);
+      setLoading(false);
+      return;
+    }
 
     try {
       const reply = await fetchAssistantReply(conversation);
@@ -154,7 +150,7 @@ export default function AIChatbot() {
           transition: 'all 0.3s ease',
           transform: open ? 'rotate(45deg) scale(0.9)' : 'scale(1)',
         }}
-        title="Chat with Sai's AI"
+        title="Chat with Sai's assistant"
       >
         {open ? <X size={22} color="#080c14" /> : <MessageCircle size={22} color="#080c14" />}
       </button>
@@ -211,10 +207,10 @@ export default function AIChatbot() {
               <Bot size={18} color="#080c14" />
             </div>
             <div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>Sai's AI Assistant</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>Sai's Portfolio Assistant</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#4ade80', boxShadow: '0 0 6px #4ade80' }} />
-                Online · Powered by Gemini
+                Online · Portfolio Assistant
               </div>
             </div>
           </div>
@@ -293,24 +289,32 @@ export default function AIChatbot() {
               {suggestions.map(s => (
                 <button
                   key={s}
-                  onClick={() => { setInput(s); setTimeout(sendMessage, 0); setInput(s); }}
+                  onClick={() => {
+                    const conversation = [...messages, { role: 'user' as const, content: s }];
+                    setMessages(conversation);
+                    setLoading(true);
+
+                    const automatedAnswer = getAutomatedAnswer(s);
+                    if (automatedAnswer) {
+                      setMessages(m => [...m, { role: 'assistant', content: automatedAnswer }]);
+                      setLoading(false);
+                      return;
+                    }
+
+                    fetchAssistantReply(conversation)
+                      .then(reply => setMessages(m => [...m, { role: 'assistant', content: reply }]))
+                      .catch(() => setMessages(m => [...m, {
+                        role: 'assistant',
+                        content: 'Oops! I could not load that answer. Please try again.',
+                      }]))
+                      .finally(() => setLoading(false));
+                  }}
                   style={{
                     padding: '5px 10px', borderRadius: 50,
                     background: 'var(--accent-glow)', border: '1px solid var(--border-accent)',
                     color: 'var(--accent)', cursor: 'pointer',
                     fontSize: 11, fontFamily: 'var(--font-mono)',
                     transition: 'all 0.2s',
-                  }}
-                  onMouseDown={e => {
-                    e.preventDefault();
-                    const val = s;
-                    const conversation = [...messages, { role: 'user' as const, content: val }];
-                    setMessages(conversation);
-                    setLoading(true);
-                    fetchAssistantReply(conversation)
-                      .then(reply => setMessages(m => [...m, { role: 'assistant', content: reply }]))
-                      .catch(() => setMessages(m => [...m, { role: 'assistant', content: 'Connection issue. Try again!' }]))
-                      .finally(() => setLoading(false));
                   }}
                 >{s}</button>
               ))}

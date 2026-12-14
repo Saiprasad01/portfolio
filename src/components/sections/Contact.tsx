@@ -53,7 +53,7 @@ export default function Contact() {
           <div className="section-label"><span>06 / Contact</span></div>
           <h2 className="section-title">Let's Build Something</h2>
           <p style={{ color: 'var(--text-secondary)', maxWidth: 560, marginBottom: 60 }}>
-            Whether it's a full-stack role, backend-leaning work, infrastructure-adjacent problems, or a conversation about software engineering — I'm always up for it.
+            For full-stack roles, backend and infrastructure challenges, or a conversation about software engineering, get in touch.
           </p>
 
           <div style={{
@@ -108,7 +108,7 @@ export default function Contact() {
                 <div style={{ display: 'flex', gap: 10 }}>
                   {[
                     { icon: Github, href: personalInfo.github, label: 'GitHub' },
-                    { icon: Linkedin, href: personalInfo.linkedin, label: 'LinkedIn' },
+                    ...(personalInfo.linkedin ? [{ icon: Linkedin, href: personalInfo.linkedin, label: 'LinkedIn' }] : []),
                     { icon: Mail, href: `mailto:${personalInfo.email}`, label: 'Email' },
                   ].map(({ icon: Icon, href, label }) => (
                     <a

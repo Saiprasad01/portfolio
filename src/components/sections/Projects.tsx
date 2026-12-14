@@ -6,7 +6,7 @@ import { ExternalLink, Github, X, Zap } from 'lucide-react';
 interface Project {
   id: number; title: string; description: string; longDescription: string;
   tech: string[]; image: string; color: string; impact: string; category: string;
-  github: string; live: string;
+  github?: string; live?: string;
 }
 
 function ProjectCard({ project, idx, onClick }: { project: Project; idx: number; onClick: () => void }) {
@@ -181,14 +181,20 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
         </div>
 
         {/* Actions */}
-        <div style={{ display: 'flex', gap: 12 }}>
-          <a href={project.github} className="btn btn-ghost" style={{ fontSize: 13 }}>
-            <Github size={14} /> View Code
-          </a>
-          <a href={project.live} className="btn btn-primary" style={{ fontSize: 13 }}>
-            <ExternalLink size={14} /> Live Demo
-          </a>
-        </div>
+        {(project.github || project.live) && (
+          <div style={{ display: 'flex', gap: 12 }}>
+            {project.github && (
+              <a href={project.github} className="btn btn-ghost" style={{ fontSize: 13 }}>
+                <Github size={14} /> View Code
+              </a>
+            )}
+            {project.live && (
+              <a href={project.live} className="btn btn-primary" style={{ fontSize: 13 }}>
+                <ExternalLink size={14} /> Live Demo
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -212,7 +218,7 @@ export default function Projects() {
           <div className="section-label"><span>03 / Projects</span></div>
           <h2 className="section-title">What I've Built</h2>
           <p style={{ color: 'var(--text-secondary)', maxWidth: 560, marginBottom: 60 }}>
-            Production-grade work from Jio Platforms and personal projects — click any card for details.
+            Selected production work from Jio Platforms and personal projects — click any card for details.
           </p>
 
           <div style={{

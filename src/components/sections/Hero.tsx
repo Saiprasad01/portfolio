@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { TypeAnimation } from 'react-type-animation';
-import { ArrowDown, Github, Linkedin, Mail, Download, Terminal } from 'lucide-react';
+import { ArrowDown, Github, Linkedin, Mail, Terminal } from 'lucide-react';
 import { personalInfo } from '../../data/portfolio';
 
 export default function Hero() {
@@ -121,7 +121,7 @@ export default function Hero() {
               fontSize: 12,
               color: 'var(--accent)',
               letterSpacing: '0.05em',
-            }}>Available for new opportunities</span>
+            }}>Full Stack Engineer · Jio Platforms</span>
           </div>
 
           {/* Name */}
@@ -167,11 +167,7 @@ export default function Hero() {
             <Terminal size={20} style={{ color: 'var(--accent)' }} />
             <TypeAnimation
               sequence={[
-                'Software Engineer', 2000,
-                'Full-Stack Developer', 2000,
-                'React & Node.js', 2000,
-                'APIs & Distributed Systems', 2000,
-                'TypeScript', 2000,
+                ...personalInfo.taglines.flatMap(tagline => [tagline, 2000]),
               ]}
               repeat={Infinity}
               style={{ color: 'var(--accent)' }}
@@ -224,9 +220,9 @@ export default function Hero() {
           {/* Socials */}
           <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
             {[
-              { icon: Github, href: 'https://github.com', label: 'GitHub' },
-              { icon: Linkedin, href: 'https://linkedin.com', label: 'LinkedIn' },
-              { icon: Mail, href: 'mailto:ysaiprasad345@gmail.com', label: 'Email' },
+              { icon: Github, href: personalInfo.github, label: 'GitHub' },
+              ...(personalInfo.linkedin ? [{ icon: Linkedin, href: personalInfo.linkedin, label: 'LinkedIn' }] : []),
+              { icon: Mail, href: `mailto:${personalInfo.email}`, label: 'Email' },
             ].map(({ icon: Icon, href, label }) => (
               <a
                 key={label}

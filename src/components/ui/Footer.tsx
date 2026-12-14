@@ -57,7 +57,7 @@ export default function Footer() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             {[
               { icon: Github, href: personalInfo.github },
-              { icon: Linkedin, href: personalInfo.linkedin },
+              ...(personalInfo.linkedin ? [{ icon: Linkedin, href: personalInfo.linkedin }] : []),
               { icon: Mail, href: `mailto:${personalInfo.email}` },
             ].map(({ icon: Icon, href }, i) => (
               <a
